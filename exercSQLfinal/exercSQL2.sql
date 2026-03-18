@@ -1,0 +1,98 @@
+-- 1. Cria o novo banco de dados para a Universidade
+CREATE DATABASE universidade_db;
+USE universidade_db;
+
+-- 2. Tabela de Alunos
+CREATE TABLE Alunos (
+    MAT INT PRIMARY KEY,
+    nome VARCHAR(100),
+    endereco VARCHAR(150),
+    cidade VARCHAR(50)
+);
+
+-- 3. Tabela de Disciplinas
+CREATE TABLE Disciplinas (
+    COD_DISC VARCHAR(10) PRIMARY KEY,
+    nome_disc VARCHAR(100),
+    carga_hor INT
+);
+
+-- 4. Tabela de Professores
+CREATE TABLE Professores (
+    COD_PROF INT PRIMARY KEY,
+    nome VARCHAR(100),
+    endereco VARCHAR(150),
+    cidade VARCHAR(50)
+);
+
+-- 5. Tabela de Turma (Depende de Disciplinas e Professores)
+CREATE TABLE Turma (
+    COD_DISC VARCHAR(10),
+    COD_TURMA INT,
+    COD_PROF INT,
+    ANO INT,
+    horario VARCHAR(50),
+    PRIMARY KEY (COD_DISC, COD_TURMA, COD_PROF, ANO), -- Chave primária composta
+    FOREIGN KEY (COD_DISC) REFERENCES Disciplinas(COD_DISC),
+    FOREIGN KEY (COD_PROF) REFERENCES Professores(COD_PROF)
+);
+
+-- 6. Tabela de Histórico (Depende de Alunos e Turma)
+CREATE TABLE Historico (
+    MAT INT,
+    COD_DISC VARCHAR(10),
+    COD_TURMA INT,
+    COD_PROF INT,
+    ANO INT,
+    frequencia INT,
+    nota DECIMAL(4,2),
+    FOREIGN KEY (MAT) REFERENCES Alunos(MAT),
+    FOREIGN KEY (COD_DISC, COD_TURMA, COD_PROF, ANO) REFERENCES Turma(COD_DISC, COD_TURMA, COD_PROF, ANO)
+);
+
+-- Inserindo Alunos
+INSERT INTO Alunos VALUES (2015010101, 'JOSE DE ALENCAR', 'RUA DAS ALMAS', 'NATAL');
+INSERT INTO Alunos VALUES (2015010102, 'JOÃO JOSÉ', 'AVENIDA RUY CARNEIRO', 'JOÃO PESSOA');
+INSERT INTO Alunos VALUES (2015010103, 'MARIA JOAQUINA', 'RUA CARROSSEL', 'RECIFE');
+INSERT INTO Alunos VALUES (2015010104, 'MARIA DAS DORES', 'RUA DAS LADEIRAS', 'FORTALEZA');
+INSERT INTO Alunos VALUES (2015010105, 'JOSUÉ CLAUDINO DOS SANTOS', 'CENTRO', 'NATAL');
+INSERT INTO Alunos VALUES (2015010106, 'JOSUÉLISSON CLAUDINO DOS SANTOS', 'CENTRO', 'NATAL');
+
+-- Inserindo Disciplinas
+INSERT INTO Disciplinas VALUES ('BD', 'BANCO DE DADOS', 100);
+INSERT INTO Disciplinas VALUES ('POO', 'PROGRAMAÇÃO COM ACESSO A BANCO DE DADOS', 100);
+INSERT INTO Disciplinas VALUES ('WEB', 'AUTORIA WEB', 50);
+INSERT INTO Disciplinas VALUES ('ENG', 'ENGENHARIA DE SOFTWARE', 80);
+
+-- Inserindo Professores
+INSERT INTO Professores VALUES (212131, 'NICKERSON FERREIRA', 'RUA MANAÍRA', 'JOÃO PESSOA');
+INSERT INTO Professores VALUES (122135, 'ADORILSON BEZERRA', 'AVENIDA SALGADO FILHO', 'NATAL');
+INSERT INTO Professores VALUES (192011, 'DIEGO OLIVEIRA', 'AVENIDA ROBERTO FREIRE', 'NATAL');
+
+-- Inserindo Turmas
+INSERT INTO Turma VALUES ('BD', 1, 212131, 2015, '11H-12H');
+INSERT INTO Turma VALUES ('BD', 2, 212131, 2015, '13H-14H');
+INSERT INTO Turma VALUES ('POO', 1, 192011, 2015, '08H-09H');
+INSERT INTO Turma VALUES ('WEB', 1, 192011, 2015, '07H-08H');
+INSERT INTO Turma VALUES ('ENG', 1, 122135, 2015, '10H-11H');
+
+-- Inserindo Histórico (Exemplo para os alunos, conforme solicitado no item 69)
+INSERT INTO Historico (MAT, COD_DISC, COD_TURMA, COD_PROF, ANO, frequencia, nota) VALUES 
+(2015010101, 'BD', 1, 212131, 2015, 90, 4.5),
+(2015010102, 'POO', 1, 192011, 2015, 85, 7.0),
+(2015010103, 'POO', 1, 192011, 2015, 95, 8.5);
+
+SELECT MAT FROM Historico 
+WHERE COD_DISC = 'BD' AND ANO = 2015 AND nota < 5;
+SELECT MAT, AVG(nota) AS media_notas 
+FROM Historico 
+WHERE COD_DISC = 'POO' AND ANO = 2015
+GROUP BY MAT;
+SELECT MAT, AVG(nota) AS media_notas 
+FROM Historico 
+WHERE COD_DISC = 'POO' AND ANO = 2015
+GROUP BY MAT
+HAVING media_notas > 6;
+SELECT COUNT(*) AS total_alunos 
+FROM Alunos 
+WHERE cidade <> 'NATAL';
