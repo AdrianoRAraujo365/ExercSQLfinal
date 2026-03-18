@@ -1,0 +1,2 @@
+# ExercSQLfinal
+exerciciosSQL no workbenchSQL
